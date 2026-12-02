@@ -1,0 +1,9 @@
+name = "hackengarden"
+version = "1.0.0"
+defaultTargets = ["Hackengarden", "Example"]
+
+[[lean_lib]]
+name = "Hackengarden"
+
+[[lean_lib]]
+name = "Example"

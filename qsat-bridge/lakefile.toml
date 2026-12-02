@@ -1,0 +1,20 @@
+name = "hackengarden-bridge"
+version = "1.0.0"
+defaultTargets = ["QsatTables"]
+
+[[require]]
+name = "descriptive-complexity"
+git = "https://github.com/PierreSenellart/descriptive-complexity.git"
+rev = "115a72f3cfa58f1f658a9dd5e1cd64868b848235"
+
+[[lean_lib]]
+name = "HackengardenCore"
+
+[[lean_lib]]
+name = "QsatBridge"
+
+[[lean_lib]]
+name = "QsatTables"
+
+[[lean_lib]]
+name = "BinaryHeights"

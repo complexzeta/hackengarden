@@ -1,0 +1,8 @@
+Lean 4.36.0. Command: lake build
+info: QsatBridge.lean:178:0: 'Hackengarden.QsatBridge.pspace_source_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: QsatBridge.lean:179:0: 'Hackengarden.QsatBridge.relations_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: QsatBridge.lean:180:0: 'DescriptiveComplexity.QSAT_PSPACE_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: QsatTables.lean:179:0: 'Hackengarden.QsatBridge.table_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: QsatTables.lean:245:0: 'Hackengarden.QsatBridge.dense_qsat_iff_flowers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: QsatTables.lean:246:0: 'Hackengarden.QsatBridge.table_dimensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2565 jobs).

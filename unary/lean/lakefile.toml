@@ -1,0 +1,114 @@
+name = "hackengarden"
+version = "1.0.0"
+defaultTargets = ["UnaryVerification"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Hackengarden"
+
+[[lean_lib]]
+name = "UnaryRounds"
+
+[[lean_lib]]
+name = "UnarySuits"
+
+[[lean_lib]]
+name = "UnaryClock"
+
+[[lean_lib]]
+name = "UnaryOutcome"
+
+[[lean_lib]]
+name = "UnaryCover"
+
+[[lean_lib]]
+name = "UnaryFinish"
+
+[[lean_lib]]
+name = "UnaryEval"
+
+[[lean_lib]]
+name = "UnaryCertificates"
+
+[[lean_lib]]
+name = "ExampleAE"
+
+[[lean_lib]]
+name = "ExampleEA"
+
+[[lean_lib]]
+name = "UnaryWords"
+
+[[lean_lib]]
+name = "UnaryProtocol"
+
+[[lean_lib]]
+name = "UnaryVariable"
+
+[[lean_lib]]
+name = "UnaryGuards"
+
+[[lean_lib]]
+name = "UnaryVerification"
+
+[[lean_lib]]
+name = "UnarySpace"
+
+[[lean_lib]]
+name = "UnaryCompiler"
+
+[[lean_lib]]
+name = "UnaryCompiledRounds"
+
+[[lean_lib]]
+name = "UnaryData"
+
+[[lean_lib]]
+name = "UnarySchedule"
+
+[[lean_lib]]
+name = "UnaryForward"
+
+[[lean_lib]]
+name = "UnaryRuns"
+
+[[lean_lib]]
+name = "UnarySegments"
+
+[[lean_lib]]
+name = "UnaryReadout"
+
+[[lean_lib]]
+name = "UnaryTraceSound"
+
+[[lean_lib]]
+name = "UnaryEquivalence"
+
+[[lean_lib]]
+name = "UnarySize"
+
+[[lean_lib]]
+name = "UnaryCoverTime"
+
+[[lean_lib]]
+name = "UnaryEmit"
+
+[[lean_lib]]
+name = "UnaryProgram"
+
+[[lean_lib]]
+name = "UnaryReduction"
+
+[[lean_lib]]
+name = "UnarySearch"
+
+[[lean_lib]]
+name = "UnarySparse"
+
+[[lean_lib]]
+name = "UnaryWordSpace"
+
+[[lean_lib]]
+name = "UnaryClasses"

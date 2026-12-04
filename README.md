@@ -1,6 +1,20 @@
-# Hackengarden in Lean
+# Hackengarden: binary and unary stem heights
 
-This repository shares an AI-generated proof and Lean formalization of the PSPACE-completeness claim for Hackengarden with **binary-encoded stem heights**. It is published for inspection and review; publication is not an independent mathematical certification.
+This repository shares AI-generated proofs and Lean formalizations of PSPACE-completeness claims for Hackengarden with **binary-encoded stem heights** and **unary (explicitly drawn) stem heights**. It is published for inspection and review; publication is not an independent mathematical certification.
+
+## Unary case
+
+The December 3, 2026 research draft addresses explicitly drawn unit flowers. It claims PSPACE-completeness for deciding whether Left wins when starting, and for membership in each of the outcome classes N, R, and L; membership in P has a polynomial-time test. The reduction produces equal flower counts and no bare stems.
+
+- [Unary research paper (PDF)](unary/Unary-Hackengarden-outcomes.pdf)
+- [LaTeX source](unary/Unary-Hackengarden-outcomes.tex)
+- [Source overview and Python check instructions](unary/README.md)
+- [Lean proof guide and computational-model qualifications](unary/lean/README.md)
+- [Original source archive](unary/Unary-Hackengarden-outcomes-source.zip)
+
+The unary sources and supplied verification log are preserved as received. The PDF above is the separately supplied manuscript; the original archive also retains its bundled PDF. Their extracted text matches, although the PDF bytes differ. The existing binary project remains at the repository root. The unary Lean project is separate: run `lake build` from `unary/lean/` with its pinned Lean 4.19.0 toolchain. The proofs and checks were not independently rerun when adding these files.
+
+## Binary case
 
 - [Research note: Hackengarden VII](Hackengarden_VII.pdf)
 - [Standalone Lean formalization](Hackengarden.lean)
@@ -10,7 +24,7 @@ This repository shares an AI-generated proof and Lean formalization of the PSPAC
 
 The manuscript and Lean source files are preserved as supplied. The verification logs came with the source archive. The PDF mentions `hackengarden_qbf.py`, `verify_qbf.py`, and `verify_moves.py`; those Python scripts were not included in the supplied archive and are not included here.
 
-The claim concerns explicitly listed flowers with numerical stem heights encoded in binary. It does **not** settle the edge-by-edge (unary-height) version. See the cost-model qualifications below for the boundary of the formalization.
+The original binary claim concerns explicitly listed flowers with numerical stem heights encoded in binary. That argument alone does **not** settle the edge-by-edge (unary-height) version; the separate unary work is linked above. See the cost-model qualifications below for the boundary of the binary formalization.
 
 For explicitly listed, positive, binary-encoded stem heights, deciding whether Left wins a sum of ordinal-sum flowers is PSPACE-complete. The lower bound holds with equally many positive and negative unit blossoms and no bare heaps. On the reduction's promised instances, Right wins when Right starts. The upper bound extends to short dyadic blossoms given by binary numerators and denominators.
 

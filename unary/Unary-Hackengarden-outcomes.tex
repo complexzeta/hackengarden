@@ -1,0 +1,203 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{hidelinks,pdftitle={The outcome of unary Hackengarden}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\winN}{\mathcal N}
+\newcommand{\winR}{\mathcal R}
+\newcommand{\winL}{\mathcal L}
+\newcommand{\winP}{\mathcal P}
+\setlength{\emergencystretch}{2em}
+\title{The outcome of unary Hackengarden}
+\author{Research draft}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A unit flower is a green stem topped by one red or blue edge. We give a polynomial-time reduction from quantified Boolean truth to deciding the normal-play outcome of a sum of explicitly drawn unit flowers. The reduction produces equally many flowers of each color and no bare stems. Right wins when starting on every output. Left wins when starting exactly for true formulas. Thus distinguishing the outcome classes $\winN$ and $\winR$ is PSPACE-complete even on this promise. A separate test recognizes $\winP$ in polynomial time. The proof uses a decreasing list of polynomially bounded odd integers to enforce the order of the variable decisions. Each clause is represented by one move which must be used while a true literal is available.
+\end{abstract}
+
+\section{The game and the result}
+A flower of height $h\ge1$ consists of a path of $h$ green edges from the ground, with a single blue or red edge at the top. A \emph{bare stem} has just the green edges. Left may cut a green or blue edge and Right may cut a green or red edge. One move cuts one edge in one component. That edge and everything above it disappear. The first player with no move loses. In combinatorial game notation a bare stem is the Nim heap $*h$ and a flower is the ordinal sum $*h:1$ or $*h:(-1)$. Unary encoding charges $h$ units for the stem; in particular a drawing of the reduction has polynomially many edges.
+
+The outcome is $\winN$ if the first player wins, $\winP$ if the second player wins, and $\winL$ or $\winR$ if Left or Right wins regardless of who starts.
+\begin{theorem}\label{th:main}
+For unary sums of unit flowers and bare stems, deciding whether Left wins when starting is PSPACE-complete. The reduction has no bare stems, equal flower counts, and a tallest blue flower strictly taller than every red flower. True instances give $\winN$ and false instances give $\winR$. Membership in each of $\winN,\winR,\winL$ is PSPACE-complete. Membership in $\winP$ is in $\mathrm P$.
+\end{theorem}
+Here completeness refers to polynomial-time many-one reductions for the decision problems. The two starting-player decisions together determine the full outcome. Polynomial space suffices directly: a depth-first search can try every legal cut; each move removes at least one edge. The lower bound is the subject of the proof.
+
+The reduction gives each variable a time at which its value can be read. A player records a satisfied clause by spending its card at that time. All clause cards have to be spent, so one true literal per clause suffices. The main difficulty is that in a garden Left may cut the flowers in any order. The high digits of the Nim sum enforce the order of the read stages; the lower digits tell whether the current literal belongs to the clause. Once a clause fails this test, later valid moves cannot restore the missing point.
+
+\section{One numerical round}
+The XOR, denoted $\xor$, of all bare stem heights is their Nim sum. With only bare stems remaining, the player to move wins exactly when this score is positive. Cutting a flower of height $a+1$ in its green stem leaves a bare heap of any size from zero to $a$. Call $a$ its \emph{cut bound}. Define functions on nonnegative integers by
+\[
+ U_a(x)=\max_{0\le r\le a}(x\xor r),\qquad
+ D_b(x)=\min_{0\le r\le b}(x\xor r).
+\]
+For example $U_2(5)=7$ and $D_2(7)=5$. In a numerical round Left uses a bound $a$, then Right a bound $b$, and the new score is $D_b(U_a(x))$. We write the pair of bounds as $(a,b)$. Left wins if the final score is positive.
+
+Both functions are nondecreasing. Indeed, for $x<y$ either $x\xor r<y\xor r$ or $r'=r\xor x\xor y<r$ gives the same value at the other input. This follows at the highest bit where $x,y$ differ. Use the maximizing choice at $x$ for $U$, or the minimizing choice at $y$ for $D$. Backward induction from the positive terminal scores now justifies choosing the numerical extrema whenever both players select a cut in this order. If $b\ge a$ then $D_bU_a(x)\le x$, since Right can copy Left's chosen remnant.
+
+We first allow labeled cards. Each card specifies a cut bound and a \emph{suit}, which is simply a label. There are equally many cards of each suit in the two hands. In each round Left plays any of her remaining cards and Right must play a remaining card of that suit. Discard both. Section~\ref{sec:physical} implements this rule by an ordinary garden. The score used here and below is a single integer.
+
+\paragraph{Working with separate groups of bits.}
+Write $x=Bh+y$ with $B$ a power of two and $0\le y<B$. For a bound $Ba+p$, the high part of a maximizing cut is obtained by applying $U_a$ to $h$; for a minimizing cut it is obtained by $D_a$. The reason is that the allowed remnant high parts are exactly $0,\ldots,a$, and XOR acts separately on the high and low parts. If the optimal remnant high part is exactly $a$, the low remnant may be any integer up to $p$. If it is less than $a$, all low remnants up to $B-1$ are available.
+
+We regard bit masks as sets of one-bit positions and use $\cup,\cap,\setminus$ in that sense. If $s\cap p=\varnothing$ then $U_p(s)=s+p$ with unique maximizing remnant $p$. If $q\subseteq s$ then $D_q(s)=s-q$ with unique minimizing remnant $q$. Thus a round can add previously absent bits and remove present bits, passing lower digits through unchanged when both high choices are tight.
+
+The equal-bound round $D_aU_a$ fixes $s$ exactly when $s\cap a=\varnothing$ and otherwise strictly decreases it. Copying gives the upper bound $s$. Every output of $D_a$ is disjoint from $a$: when choosing the remnant from high bits to low, at a one-bit of $a$ either digit is available and the minimizing choice clears that output bit. The disjoint case follows by the two tight choices above.
+
+\section{Forcing a polynomial sequence of stages}\label{sec:clock}
+The high part of the score records a stage. Choose distinct odd integers $s_1>s_2>\cdots>s_k>0$ and an all-ones word $M=2^w-1\ge s_1$. Gate $j<k$ is a singleton suit with high bounds $(M-s_j,M-s_{j+1})$. The last gate has high bounds $(M-s_k,M)$. Non-gate rounds will have equal high bounds, and \emph{all} full rounds in the construction satisfy $a<b$. The gates' low bounds are specified below. For the moment assume that the very last gate caps the full score at one, and every other round takes full scores zero and one to zero. The initial high score is $s_1$.
+
+\begin{lemma}\label{lem:clock}
+Any winning play takes the gates in increasing index order, reaches each gate at its prescribed high score, and ends with the last gate. While at a stage, every non-gate round on a winning play fixes its high score.
+\end{lemma}
+\begin{proof}
+All scores remain within the chosen bit width. A gate from $s$ to $t$ caps the high output at $t$. To reach the intermediate maximum $M$ requires the remnant $M-x$ from high input $x$, which is possible exactly when $x\ge s$. At $x=s$ both high cuts use their exact bounds, so the low bounds act as specified. If $x<s$ and $t$ is odd, the high output is at most
+\[
+             D_{M-t}(M-1)=t-1
+\]
+because $M-t$ is even and contained in $M-1$. At the last gate, if $x<s_k$ the intermediate high value is strictly less than $M$. Right can then match the \emph{entire} intermediate score and reach zero.
+
+A second fact distinguishes an earlier gate from a harmless move. For any odd $x$ and $a<b$, the high round $(a,b)$ takes $x$ strictly down. If $r\le a$ maximizes the XOR, then $r\xor1\le a+1\le b$ is a reply giving $x-1$.
+
+If the last gate is used early, any later round kills its output. Otherwise suppose the gate order has an inversion. Take the largest $j$ with a smaller-indexed gate after it. The gates $j+1,\ldots,k$ all occur later in order, after every smaller-indexed gate. Gate $j$ caps the high score at $s_{j+1}$. Before gate $j+1$, the overdue smaller-indexed gate sends it strictly below this bound, by monotonicity and the odd-input fact. All intervening high rounds are regressive. The ordered suffix carries this strict deficit forward until the last gate gives zero. Finally, with ordered gates, any drop below the current prescribed high score propagates by the very same argument. This proves the lemma.
+\end{proof}
+
+For example, take high stages $7,5,3$ in width three. If the $5\to3$ gate comes first it caps the high score at $3$. The overdue $7\to5$ gate has bounds $(0,2)$ and sends $3$ to $1$. The last gate now requires $3$ and gives zero. Only the oddness and ordering of the stages enter this argument. Their number can be polynomial in their maximum value.
+
+\section{Representing literals by short words}\label{sec:codes}
+The source game is a quantified Boolean formula $Q_1v_1\cdots Q_mv_m\,\Phi$, with $\Phi$ a conjunction of clauses of size at most three. Left assigns the existential variables and Right assigns the universal variables, in prefix order. Left wants every clause true. This restriction of quantified truth is PSPACE-complete: starting from ordinary TQBF \cite[Chapter 4]{qbf}, introduce a variable for the output of each Boolean gate of the matrix, quantify all new variables existentially at the end, and use clauses of width at most three to specify the gate truth tables and require the output. Remove tautological clauses and duplicate literals. We may assume $m\ge1$.
+
+\begin{lemma}\label{lem:words}
+There are deterministically constructible words $w_\ell$ of $O(\log(L+2))$ bits for formula length $L$, one for each literal $\ell$. They are positive even integers. For each $i$ the words $w_{v_i},w_{\neg v_i}$ are disjoint, and $w_{v_i}>w_{\neg v_i}$. For a clause $C$ write $E_C=\bigcup_{\ell\in C}w_\ell$. Then $w_\ell\subseteq E_C$ exactly when $\ell\in C$. Bit zero, denoted by the mask $e=1$, belongs to no literal word.
+\end{lemma}
+\begin{proof}
+Make a request for each $\ell\notin C$ to find an assignment making $\ell$ true and every member of $C$ false. Include the empty clause among the requests for this construction only. Each request consistently prescribes at most four bits. A uniform random assignment meets at least a sixteenth of the outstanding requests in expectation. Find such an assignment deterministically by fixing its bits successively and choosing the larger conditional expectation, computed by scanning those requests. Use one new bit position for this assignment, giving it to each literal it makes true. Delete the requests it meets and repeat. There are initially $O(L^2)$ requests, so $O(\log(L+2))$ repetitions suffice. Each separated literal has a bit absent from the associated clause union. The two signs of one variable receive disjoint bits. Reserve bit zero from the outset and finally add one fresh highest bit to every positive literal. Previously obtained separations persist.
+\end{proof}
+
+\section{The cards for a formula}
+Each variable has three stages in succession: \emph{before}, \emph{read}, and \emph{after}. Its own variable cards may be used in before or after. Clause cards may be used only in read stages on a winning play. We specify first the high parts enforcing those statements and then the low parts which implement the truth assignments.
+
+\paragraph{Stage numbers and high bounds.}
+Give the $3m$ stages decreasing ranks $3m,\ldots,1$. To form an odd stage number, concatenate from most to least significant: its rank, a fixed-width code for the variable, and the three-bit suffix $011$ for before or after and $101$ for read. For the variable code, use two bit positions per digit of its binary index and set exactly one of each pair according to that digit. Distinct variable codes are incomparable under set inclusion. The rank makes all stage numbers strictly decreasing; they use $O(\log(m+2))$ bits. Give each gate its own suit and the high bounds from Section~\ref{sec:clock}.
+
+On all cards for variable $i$ use the same high bound $a_i$ on both sides. In the variable-code field it has ones exactly outside the code for $i$; in the suffix it has the read bit (value four); all other bits are zero. The equal-bound round fixes precisely the two intended stages among the prescribed stage numbers. On each clause card use the same high bound on both sides, consisting just of the administrative bit (value two). The clause round fixes each read stage and lowers every other prescribed stage. Whenever such a round fixes the high part, both high remnants equal their bounds and play on the low part proceeds exactly with the listed low bounds.
+
+\paragraph{The low score.}
+Let $K$ be an all-ones word containing every literal word and $e$, and put $B=4(K+1)$. The full score is $B$ times the high stage value plus the low score $y$, where $0\le y<B$. Full bounds are assembled in the same way. A reference value for $y$ during computation is $4s+2$, where $s$ is a set of data bits. The two bottom bits allow a late clause card to kill a terminal score of one. We use the following elementary observation repeatedly. If $p\cap s=\varnothing$ and $q\subseteq s\cup p$, the low bounds $(4p,4q)$ send
+\[
+ 4s+r\ \longmapsto\ 4((s\cup p)\setminus q)+r,\qquad r=1,2 .
+\]
+Thus a score below the reference cannot catch up on any such step. All variables start and finish at known reference values, although a variable's reference during its read stage depends on the players' choices.
+
+\paragraph{Existential variable.}
+Write $P=w_{v_i}$ and $N=w_{\neg v_i}$. The entry data are $P$, the exit data $N$. There is one variable suit with one card per side, of low bounds $(4N,4P)$. On reference data this replaces $P$ by $N$, since they are disjoint. If Left uses the card before read, she selects the negative literal. If she uses it after read, she selects the positive literal. She cannot switch while using clause cards. In either case the variable finishes at $N$.
+
+\paragraph{Universal variable.}
+Use one suit with two Left and two Right cards. Its low bounds are
+\[
+ \begin{array}{c|cc}
+       &\text{first card in the list}&\text{second card in the list}\\ \hline
+ \text{Left}&0&4e\\
+ \text{Right}&4P&4N
+ \end{array}
+\]
+The entries of each hand may be played in either order. The entry data are $P\cup N$ and the exit data are $e$. Each Right reply clears the indicated word. One of Left's plays adds the marker $e$. All these updates are tight in either order, as $P,N,e$ are pairwise disjoint. For honest play Left uses her zero card before read and the marker card after read. Right's first reply thereby leaves exactly the literal word he chooses to make true.
+
+It is important to check what happens when Left deviates. If she has used no variable card before read, the data still contain both $P$ and $N$. No non-tautological clause contains both literals, so no $E_C$ contains those data. If she has already used her marker card, the marker excludes every $E_C$. The only case in which a clause can use this variable as a witness is therefore the intended one, with precisely the zero card used before read. Right controls the surviving sign in that case. Both variable cards must be used by the end of after, by the high stage restrictions.
+
+\paragraph{Clause card.}
+Each clause $C$ has a separate singleton suit and low bounds
+\[
+               (4a,\,4a+1),\qquad a=K\setminus E_C.
+\]
+At a read stage with reference $4s+2$, this fixes the reference exactly when $s\subseteq E_C$. Indeed if $s\cap a=\varnothing$, both cuts on the data bits are tight and the bottom two digits change by $D_1(2)=2$. Otherwise $D_aU_a(s)<s$, so the entire low output is strictly below the reference. The clause round is always regressive. For a single literal word it passes exactly on membership in $C$, by Lemma~\ref{lem:words}.
+
+\paragraph{Connecting the stages and finishing the game.}
+Within one variable each clock gate has low bounds $(0,0)$. Between consecutive variables let $f$ be the prescribed exit data for the old variable and $u$ the prescribed entry data for the next. Give their connecting gate the low bounds
+\[
+                    (4(K\setminus f),\,4(K\setminus u)).
+\]
+At $4f+r$ the first cut fills the data field and the second leaves exactly $4u+r$, for $r=1,2$. The initial full score is $Bs_1+4u_1+2$, with $u_1$ the first variable's entry data.
+
+For the final gate let $f$ be the final exit data. Its low bounds are
+\[
+                   ((B-1)-(4f+2),\, B-2).
+\]
+On time, its high output is zero. Its low output is one exactly on inputs at least $4f+2$, and zero otherwise. To see this, the low maximizing cut reaches $B-1$ exactly at or above that threshold, while the minimizing cut can clear every smaller intermediate value. On arbitrary inputs the entire final gate has Right bound $(M+1)B-2$, so its full output is at most one. Every other gate kills a score at most one because its high Right bound strictly exceeds its high Left bound. Variable and clause rounds kill such scores as well: their full Left bound is even and their full Right bound is strictly larger, so $U_a(1)=a+1\le b$. This verifies all the hypotheses of Lemma~\ref{lem:clock}. In particular, one cannot save an unplayed variable or clause for after the final check.
+
+\section{Why the ordinary winner gives quantified truth}\label{sec:equiv}
+If the formula is true, follow a winning existential strategy. Use the gates in order and the variable cards as just described. During each read stage play all still-unused clauses containing the literal selected at this variable. Each such card fixes the reference. Right can choose either sign at each universal stage; every resulting assignment satisfies every clause. All cards have therefore been used at the last gate, and its output is one.
+
+Conversely, fix a false formula and a winning universal strategy for it. If Left's choices violate the gate order or the allowed high stages, Lemma~\ref{lem:clock} already prevents a win. On histories respecting these restrictions, determine each existential value when its read stage is entered: the unique card was either spent before read or must be spent after it. On every universal variable choose the first reply that leaves the literal prescribed by the universal strategy. If the first card is delayed, that value can already be recorded when entering the variable. All earlier existential values are known by then. The other reply is forced. This defines Right's choices online; histories that can no longer respect the stages can be answered arbitrarily.
+
+For any complete history respecting the stages, follow the reference data given by its actual variable cards and replies, ignoring clause cards. On that history every non-clause step before the final gate sends the reference and its predecessor to the next reference and its predecessor. This holds even when both universal cards were used on the same side of read. Every clause is regressive. Hence the real score never exceeds the reference, and once it falls strictly below it, it stays strictly below through the last check. This is a proof about the upper bound on \emph{one} score. The players win or lose solely by the ordinary positive-score rule.
+
+For the assignment just determined, some clause is false. Its card must be used. At an existential read stage the reference is its selected literal; at a universal read stage it is either its selected literal or one of the configurations excluding all clauses. The false clause therefore lowers the score strictly below the reference, unless a previous card has already done so. The final score is zero. This completes both directions.
+
+\paragraph{A two-variable example.}
+Take $(u\lor v)\land(\neg u\lor\neg v)$. It asks for different values of $u,v$. Under $\forall u\,\exists v$, Left observes the word Right leaves for $u$ and selects the other truth value for $v$. Each clause can be spent at one of the two reads. Under $\exists u\,\forall v$, Right learns Left's choice before the read for $v$, and chooses $v=u$. One of the two clauses then has no legal read at which it preserves the reference. The supplied program produces a garden of 24 flowers for each prefix, with no bare stem. The checks below evaluate both final gardens with the suit rule removed.
+
+\paragraph{Size.}
+There are $3m$ gates, at most $2m$ variable cards in either hand, and one card per clause on either side. All bounds and the initial score use $O(\log(L+2))$ bits. In particular each \emph{value} is polynomial in $L$. The deterministic procedure for the words and all remaining steps take polynomial time. With only existential variables every suit has a single card per player. As a consequence, deciding whether some ordering of specified pairs $(a_i,b_i)$ leaves a positive score is NP-complete even for unary bounds with $a_i<b_i$: hardness is the same construction from ordinary 3-SAT, and the ordering is an NP certificate.
+
+\section{From cards to ordinary unit flowers}\label{sec:physical}
+For completeness we give the numerical-to-physical conversions. They preserve polynomial values for the heights, as required for unary input.
+
+\paragraph{Removing suits.}
+Choose a power of two $J$ greater than every bound and the initial score. For $d$ suits choose $d$ distinct even tags $t_i$ with equal numbers of one-bits, all $O((d+1)^2)$. Write $i=0,\ldots,d-1$ in $b=\max(1,\lceil\log_2d\rceil)$ bits, concatenate these bits, their complements, and a zero. Replace each bound $a$ of suit $i$ by $Jt_i+a$ and allow every reply. The initial tag part of the score is zero. A matched tag pair sets this part to $t_i$ and clears it back to zero. Both tag extrema are tight, so the old round is reproduced.
+
+Suppose Right first answers an opening tag $t$ with a different tag $u$. Left can immediately play tag $u$. Just before Right's next turn the tag part is $U_uD_u(t)>t$. Indeed $U_uD_u(t)\ge t$ by copying. Put $y=D_u(t)$; its bits avoid $u$, so $U_u(y)=y+u$ contains all bits of $u$. It cannot equal $t$ since distinct equal-weight tags are incomparable. Left keeps echoing every tag other than $t$ that Right plays. These echoes never decrease the high value just before Right's turn. They are available because, just before each reply, counts match except that Left has spent one more $t$. Eventually Right must play $t$, and he cannot clear a high score greater than $t$. Counts match again and the tag part is positive.
+
+From any positive tag part and matched counts Left can preserve positivity to the end. She opens with any remaining tag $e$. Its evenness gives $U_e(1)=e+1>e$. She echoes other replies until Right plays $e$, again restoring equal counts at a positive tag part. Induction finishes the argument. A departure from the suit rule thus gives Left a win on true instances. On false instances Right can follow suit and use his original strategy.
+
+\paragraph{Separating the stem heights.}
+Replace every Left bound $a$ by $2a$, every Right bound $b$ by $2b+1$, and double the initial score. The score divided by two and rounded down evolves exactly as before. Right can choose either remnant parity for every allowed high remnant and so always clears the units bit. Opposite hands now have disjoint bounds. Write $z>0$ for the doubled starting score. One could supply it with a bare stem of height $z$. We next remove that stem.
+
+\paragraph{Starting with no bare stems.}
+Choose a power of two $H$ greater than $z$ and every bound. Add $H$ to every existing bound and give Left one additional card of bound $z$ and Right one of bound zero. Start at zero. Call a card to which $H$ was added a \emph{high card}. A high attack on a score below $H$ sets the $H$-bit and applies its old $U_a$ on the low word. A high reply with this bit set clears it and applies its old $D_b$. A high attack with this bit already set can set every low bit to one. A high reply on a score below $H$ can clear the entire score.
+
+If Left wins the old game, she opens with $z$. A zero reply starts the old game. If Right replies with $H+b_0$ instead, he clears the score. Left plays the high attacks from a simulated old game starting at $z$, using the high replies in the simulation as they arrive. When the reply of zero eventually comes, she uses the missing reply $b_0$ in the simulation. The remaining ordinary cards now agree. The real score has the $H$-bit set. If play ends here it is positive. Otherwise the next high attack makes all low bits one, at least the simulated value. After the reply, monotonicity keeps the real score at least the simulated score until the end.
+
+If Right wins the old game, he answers a low opening with zero. Against an opening $H+a$ he replies with zero now and reserves the high reply prescribed to $a$ in the simulation from $z$. If Left immediately plays $z$, Right uses the reserved high card and the games agree: $U_z(a)=U_a(z)$ since $U_aU_z(0)=U_zU_a(0)$ is the same maximum over two XOR remnants in either order. If Left plays further high attacks before $z$, Right answers each with the previously reserved high card, reserving the simulated reply to the new attack. The first additional high attack starts with the $H$-bit set and its high reply clears that bit. Subsequent high/high rounds start and end below $H$. When Left finally spends $z$, the reserved high reply clears the real score to zero. The remaining hands agree and the real score is at most the simulated one, so Right wins. This proves equivalence.
+
+\paragraph{Playing the garden.}
+For each final Left bound $a$ introduce a red unit flower of stem height $a+1$, and for each Right bound $b$ a blue unit flower of height $b+1$. No opposite heights coincide. The ordinary high cards retain their opposite parities and the two extra small cards are distinct. Every original suited pair had Right bound greater than Left bound. Thus the largest blue height strictly exceeds every red height. Each transformation increased the maximum bound by only a polynomial factor and there are linearly many components. Even listing every edge separately takes polynomial time.
+
+We recall the normal-play flower-count rule: a player with more flowers of their own color wins when it is their turn, regardless of the bare heaps \cite[Section 3]{lo}. A player one flower behind must therefore cut an opposing stem to have a winning move. With equal counts and disjoint opposite heights, a player facing a tallest opposing flower can keep it for the last pair by cutting other opposing stems. The other player must reply on an opposing stem. Against the last pair the taller stem gives more distinct XOR scores than the shorter stem has possible replies, so the mover can leave a score that cannot be cleared. This wins after the reply by ordinary Nim. This strategy is itself a sequence of opposing cuts.
+
+If the tallest flower is the mover's own, moving on a bare heap lets the other player use that strategy. Removing an own blossom or its stem leaves that player ahead. Thus with equal counts the winner can be determined by rounds in which the starter cuts an opposing stem and the other player replies on an opposing stem. Subsequent cuts cannot introduce an opposite pair in our gardens. When Left starts, these are exactly the unrestricted numerical rounds. Right, when starting, faces a tallest opposing flower and wins on every instance. Section~\ref{sec:equiv} gives $\winN$ on true formulas and $\winR$ on false formulas.
+
+\paragraph{The individual classes.}
+Testing $\winN$ on the promise is PSPACE-hard. Testing $\winR$ is PSPACE-hard by the same reduction from false quantified formulas, since PSPACE is closed under complement. Swapping red and blue gives the assertion for $\winL$. For $\winP$, cancel any equal-height red/blue pairs: each pair is the sum of a game and its negative. If colored flowers survive, either the counts are unequal and the majority-color player wins on turn, or the counts are equal and someone faces a tallest opposing flower and wins on turn. A second-player win for both starters therefore requires complete cancellation. After that $\winP$ holds exactly when the XOR of the bare heights is zero. This gives a polynomial-time test and completes Theorem~\ref{th:main}.
+
+\section*{Verification and scope}
+The source archive contains a deterministic reduction, two forms of numerical minimax and their checks. The Python tests compared ordinary suited play without time restrictions against quantified truth on 240 exhaustive instances of up to two variables and 24 additional three-variable instances. They also solved ten final gardens for both starters after removing the suits and the starting heap. A separate C++ solver evaluated the two 24-flower examples using unrestricted opposing-stem rounds, without labels or ordering assumptions. For $\exists u\,\forall v$ the least bare XOR needed for Left to win was 512 and for $\forall u\,\exists v$ it was zero. Right's threshold was zero in both. The input gardens have zero initial bare XOR. These are exact computations in the numerical model justified above. A further check enumerated every physically legal move for both starters on 2,585 small gardens, including bare heaps and canceling pairs, and compared the results with the round model. 
+The lower bound applies to larger flower families containing the unit flowers. For a further succinct representation of numerical blossoms the upper bound must take that encoding into account. The PSPACE membership argument here uses explicitly represented edges.
+
+\clearpage
+\section*{Lean verification}
+The theorem to open first is \texttt{Source.sparse\_reduction} in \texttt{UnarySparse.lean}. Its input is an ordinary prenex quantified formula with a nonempty prefix and at most three signed variable indices per clause. Its output is a pair of lists, one per color. Each stem contains a separate token for every green edge. Lean proves that Left wins when starting exactly when the formula is true, that Right always wins when starting, and that the compiler uses polynomially many operations in the sparse input bit length. All theorem names in this section have prefix \texttt{UnaryGarden}.
+
+\paragraph{The converse.}
+The file \texttt{UnaryEquivalence.lean} proves \texttt{Compiler.outcome\_equivalence}. Fix one winning garden strategy for Left. Every assignment to the universal variables determines a particular sequence of replies by Right. Along each resulting history, the clock forces the variable stages into order, and each clause card supplies a literal true at the stage when it was spent. This alone would only give a satisfying assignment for each completed sequence of universal answers. The lemma \texttt{Compiler.causal} compares two plays of the same strategy. If their earlier universal answers agree, their existential decision at the current variable agrees. Left can therefore make that decision from information already available. This establishes the required order of quantifiers.
+
+\paragraph{What is counted.}
+The program charges for inspecting and allocating list cells, scalar operations, and writing the individual edge tokens. The checked bounds cover construction of the separating rows, the variable and clause data, both colored hands, the sizes of the arithmetic words in card evaluation, and the final drawing. For the upper bound, \texttt{Space.search\_correct} checks an exhaustive search against the physical cutting rules. Even if the search retains every child position at each active level, \texttt{Space.full\_stack} bounds the total unary size of these positions by $(S+1)^3$ for a root of size $S$. The polynomial-time test for $\winP$ is \texttt{Classes.previous\_polynomial}.
+
+The standard complexity-theoretic input is the PSPACE-completeness of prenex quantified 3-CNF \cite{qbf,q3}. The Lean project proves composition with any supplied polynomial reduction to that problem. The passage from its bounded-word cost model to Turing-machine complexity uses the usual polynomial simulation. The two concrete 24-flower outcomes are also checked separately. Their larger threshold value, $512$, comes from the numerical minimax calculation described above.
+
+\paragraph{Reproducing the check.}
+Extract the source archive, enter the \texttt{lean} directory, and run \texttt{lake build}. The project pins Lean~4.19.0 and uses its standard library. The reader's guide in \texttt{lean/README.md} identifies the source definition, outcome theorems, and resource bounds. The file \texttt{UnaryVerification.lean} lists the public theorems for the axiom-dependency audit.
+
+\begin{thebibliography}{9}
+\bibitem{qbf} S. Arora and B. Barak. \emph{Computational Complexity: A Modern Approach}. Cambridge University Press, 2009. Chapter 4.
+\bibitem{q3} University of Toronto, CSC~C63. \emph{Restricted forms of TQBF that are PSPACE-complete}. \url{https://www.cs.toronto.edu/~vassos/teaching/c63/handouts/3CNF-TQBF.pdf}.
+\bibitem{lo} I. Y. Lo. \emph{Misère Hackenbush Flowers}. Section 3. \url{https://arxiv.org/abs/1212.5937}.
+\end{thebibliography}
+\end{document}
